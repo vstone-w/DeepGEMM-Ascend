@@ -62,8 +62,8 @@ static void register_apis(py::module_& m) {
     });
 
     m.def("npu_sleep", [](const int64_t& sleep_cycles, const uint32_t& marker) -> void {
-        const auto name = marker == 0 ? "sleep" : std::format("sleep_marker_{}", marker);
-        const auto code = std::format(R"(
+        const auto name = marker == 0 ? "sleep" : dg_fmt::format("sleep_marker_{}", marker);
+        const auto code = dg_fmt::format(R"(
 #include <deep_gemm/sleep.hpp>
 
 static void __instantiate() {{

@@ -27,7 +27,7 @@ static void launch_fp8_dequant_gemm(const GemmDesc& desc) {
     GemmArgs args{.desc = desc, .config = config};
     const auto& c = args.config;
     const auto& d = args.desc;
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/fp8_dequant_gemm.hpp>
 
 using namespace deep_gemm;

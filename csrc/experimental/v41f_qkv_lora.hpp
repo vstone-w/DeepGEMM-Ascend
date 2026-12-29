@@ -57,7 +57,7 @@ static void v41f_qkv_lora(
 
     // Instantiate, compile and launch the fused kernel
     const uint32_t block_m = std::min<int64_t>(aligned(m, FRAC_MN), 256);
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #define DG_V41F_QKV_CORES {}
 #include <deep_gemm/experimental/v41f_qkv_lora.hpp>
 

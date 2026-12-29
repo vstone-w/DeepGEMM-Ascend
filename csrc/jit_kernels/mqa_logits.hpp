@@ -33,7 +33,7 @@ static void launch_mqa_logits(
     void* weights, void* logits,
     void* cu_seq_len_k_start, void* cu_seq_len_k_end
 ) {
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/mqa_logits.hpp>
 
 using namespace deep_gemm;
@@ -103,7 +103,7 @@ static void launch_paged_mqa_logits_metadata(
     void* context_lens, void* indices,
     void* metadata
 ) {
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/paged_mqa_logits_metadata.hpp>
 
 using namespace deep_gemm;
@@ -142,7 +142,7 @@ static void launch_paged_mqa_logits(
     void* context_lens, void* block_table,
     void* indices, void* metadata
 ) {
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/mqa_logits.hpp>
 
 using namespace deep_gemm;

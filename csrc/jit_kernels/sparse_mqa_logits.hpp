@@ -49,7 +49,7 @@ static void launch_sparse_mqa_logits_metadata(
     const uint32_t num_metadata_cores = std::min<uint32_t>(
         runtime->get_num_sms() * jit->device.get_num_vec_cores_per_ai_core(), num_q_blocks);
     const uint32_t num_schedule_cores = std::min(num_metadata_cores, ceil_div(num_q_tokens, layout::sparse_mqa_logits::kNumMetadataThreads));
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/sparse_mqa_logits_metadata.hpp>
 using namespace deep_gemm::sparse_mqa_logits_metadata;
 static void __instantiate() {{
@@ -75,7 +75,7 @@ static void launch_sparse_mqa_logits(
 ) {
     const uint32_t num_ai_cores = std::min<uint32_t>(runtime->get_num_sms(), num_q_tokens);
     DJ_HOST_ASSERT(num_ai_cores > 0);
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/sparse_mqa_logits.hpp>
 using namespace deep_gemm;
 static void __instantiate() {{

@@ -67,7 +67,7 @@ static void launch_mega_gate(const MegaGateArgs& args) {
         config.block_m, config.block_n, config.mad_m, mad_n, ub_layout.num_bytes, pipeline);
     DJ_HOST_ASSERT(num_ubuf_bytes <= UBSizeBytes);
 
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/mega_gate.hpp>
 
 static void __instantiate() {{
@@ -101,7 +101,7 @@ static void __instantiate() {{
     const auto kernel = jit->compile("mega_gate", code, compiler_options);
 
     if (deep_jit::get_env<int>("DG_PRINT_CONFIGS"))
-        printf("%s\n", std::format("Mega gate: M={}, N={}, K={}, block={}/{}/{}, splits={}, cores={}, UB={} bytes",
+        printf("%s\n", dg_fmt::format("Mega gate: M={}, N={}, K={}, block={}/{}/{}, splits={}, cores={}, UB={} bytes",
                args.num_tokens, args.num_experts, args.hidden, config.block_m, config.block_n,
                config.block_k, args.num_k_splits, num_ai_cores, ub_layout.num_bytes).c_str());
 

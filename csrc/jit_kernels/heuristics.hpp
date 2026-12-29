@@ -772,7 +772,7 @@ static GemmConfig select_gemm_config(const GemmDesc& d) {
 
     if (deep_jit::get_env<int>("DG_JIT_DEBUG") || deep_jit::get_env<int>("DG_PRINT_CONFIGS")) {
         static std::unordered_set<std::string> printed;
-        const auto line = std::format("{} {}", d, config);
+        const auto line = dg_fmt::format("{} {}", d, config);
         if (printed.insert(line).second) std::puts(line.c_str());
     }
     return config;

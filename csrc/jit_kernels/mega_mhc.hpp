@@ -85,7 +85,7 @@ static void launch_mega_mhc(const torch::Tensor& x, const torch::Tensor& residua
     // Keep early BF16/SF stores independent of the RMS workspace layout
     const bool split_norm_quant = y_bf16.has_value() and (y_fp8.has_value() or y_fp4.has_value()) and mix_on_tail_aivs;
     const bool full_m_blocks = shape_m % block_m == 0;
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #define DG_MHC_CORES {}
 #include <deep_gemm/mega_mhc.hpp>
 
@@ -111,7 +111,7 @@ static void __instantiate() {{
     const uintptr_t y_bf16_addr = y_bf16.has_value() ? reinterpret_cast<uintptr_t>(y_bf16->data_ptr()) :
         reinterpret_cast<uintptr_t>(workspace.data_ptr()) + workspace_bytes;
     if (deep_jit::get_env<int>("DG_PRINT_CONFIGS"))
-        printf("%s\n", std::format("Mega shifted mHC: M={}, H={}, cores={}, workspace={} bytes",
+        printf("%s\n", dg_fmt::format("Mega shifted mHC: M={}, H={}, cores={}, workspace={} bytes",
                                    shape_m, shape_h, num_ai_cores, workspace_bytes + num_y_bytes).c_str());
 
     const MixArgs mix_args{

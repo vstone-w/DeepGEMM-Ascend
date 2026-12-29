@@ -49,7 +49,7 @@ static void launch_paged_sparse_mqa_metadata(
     using namespace layout::paged_sparse_mqa_logits;
     // Prepare and pack one balanced range per AI core in a single launch.
     const uint32_t num_ranges = 2 * layout.num_ai_cores;
-    const auto prepare_code = std::format(R"(
+    const auto prepare_code = dg_fmt::format(R"(
 #include <deep_gemm/paged_sparse_mqa_logits_metadata.hpp>
 using namespace deep_gemm::paged_sparse_mqa_logits_metadata;
 static void __instantiate() {{
@@ -74,7 +74,7 @@ static void launch_paged_sparse_mqa_logits(
     void* q, void* sf_q, void* raw_kv, void* weights, void* logits, uint8_t* metadata
 ) {
     using namespace layout::paged_sparse_mqa_logits;
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/paged_sparse_mqa_logits.hpp>
 static void __instantiate() {{
     auto p = reinterpret_cast<void*>(&deep_gemm::paged_sparse_mqa_logits_impl<{}, {}, {}, {}, {}, {}>);

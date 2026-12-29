@@ -46,18 +46,22 @@ def stage_package(source, revision):
 
 
 def stage_deep_jit(source):
-    # DeepJIT 18fe520 hardcodes aarch64-linux. CANN's asc symlink selects the
-    # host architecture. Override just this header in the temporary build tree.
+    # Keep the pinned submodule untouched. Use the same formatting backend as
+    # the host extension and the SDK's native asc symlink on both architectures.
     include = source / "third-party/deep-jit/include"
-    backend = Path("deep_jit/backend/ascend/backend.hpp")
     overlay = Path.cwd() / "include"
-    staged = overlay / backend
-    staged.parent.mkdir(parents=True, exist_ok=True)
-    header = (include / backend).read_text()
-    staged.write_text(
-        header.replace('"aarch64-linux/asc/include/adv_api"', '"asc/include/adv_api"')
-    )
-    return [str(overlay), str(include)]
+    shutil.copytree(include, overlay)
+    shutil.copy2(source / "csrc/utils/format_backend.hpp", overlay)
+    for path in (overlay / "deep_jit").rglob("*.hpp"):
+        header = path.read_text()
+        staged = (
+            header.replace('"aarch64-linux/asc/include/adv_api"', '"asc/include/adv_api"')
+            .replace("#include <format>", "#include <format_backend.hpp>")
+            .replace("std::format(", "dg_fmt::format(")
+        )
+        if staged != header:
+            path.write_text(staged)
+    return str(overlay)
 
 
 def extension(source):
@@ -72,7 +76,7 @@ def extension(source):
             str(npu / "include"),
             str(npu / "include/third_party/acl/inc"),
             str(source / "deep_gemm/include"),
-            *stage_deep_jit(source),
+            stage_deep_jit(source),
             str(source / "third-party/magic_enum/include"),
             *include_paths(),
         ],
@@ -93,6 +97,7 @@ def extension(source):
         define_macros=[
             # A P250 build must import on 9.2, where libopapi lacks aclnnGemmSyrk.
             ("DG_DISABLE_ACLNN_SYRK", "1"),
+            ("FMT_HEADER_ONLY", "1"),
             ("_GLIBCXX_USE_CXX11_ABI", str(int(torch.compiled_with_cxx11_abi()))),
             ("deep_gemm", "sgl_deep_gemm_host"),
         ],

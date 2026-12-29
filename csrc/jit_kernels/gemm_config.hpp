@@ -128,47 +128,43 @@ struct GemmArgs {
 
 } // namespace deep_gemm
 
-namespace std {
-
-template <> struct formatter<deep_jit::ascend::LaunchOptions> : formatter<string_view> {
-    static auto format(const deep_jit::ascend::LaunchOptions& value, format_context& context)  {
-        auto out = std::format_to(context.out(), "LaunchOptions(num_blocks={}",
-                                  value.num_blocks ? std::to_string(*value.num_blocks) : "unset");
+template <> struct dg_fmt::formatter<deep_jit::ascend::LaunchOptions> : dg_fmt::formatter<std::string_view> {
+    static auto format(const deep_jit::ascend::LaunchOptions& value, dg_fmt::format_context& context) {
+        auto out = dg_fmt::format_to(context.out(), "LaunchOptions(num_blocks={}",
+                                     value.num_blocks ? std::to_string(*value.num_blocks) : "unset");
         if (value.num_ubuf_bytes)
-            out = std::format_to(out, ", num_ubuf_bytes={}", *value.num_ubuf_bytes);
+            out = dg_fmt::format_to(out, ", num_ubuf_bytes={}", *value.num_ubuf_bytes);
         if (value.num_launch_timeout_secs)
-            out = std::format_to(out, ", num_launch_timeout_secs={}", *value.num_launch_timeout_secs);
-        return std::format_to(out, ")");
+            out = dg_fmt::format_to(out, ", num_launch_timeout_secs={}", *value.num_launch_timeout_secs);
+        return dg_fmt::format_to(out, ")");
     }
 };
 
-template <> struct formatter<deep_gemm::GemmDesc> : formatter<string_view> {
-    static auto format(deep_gemm::GemmDesc v, format_context& context)  {
-        std::format_to(context.out(),
-                       "GemmDesc(m={}, n={}, k={}, cd_dtype={}, major_a={}, major_b={}, acc={}, "
-                       "epilogue_type={}, compiled_dims='{}', gemm_type={}",
-                       v.m, v.n, v.k, deep_gemm::GemmDesc::dtype_to_kernel_type(v.cd_dtype), v.major_a, v.major_b,
-                       v.acc, v.epilogue_class->get_epilogue_operator_type(), v.compiled_dims, v.gemm_type);
+template <> struct dg_fmt::formatter<deep_gemm::GemmDesc> : dg_fmt::formatter<std::string_view> {
+    static auto format(deep_gemm::GemmDesc v, dg_fmt::format_context& context) {
+        dg_fmt::format_to(context.out(),
+                          "GemmDesc(m={}, n={}, k={}, cd_dtype={}, major_a={}, major_b={}, acc={}, "
+                          "epilogue_type={}, compiled_dims='{}', gemm_type={}",
+                          v.m, v.n, v.k, deep_gemm::GemmDesc::dtype_to_kernel_type(v.cd_dtype), v.major_a, v.major_b,
+                          v.acc, v.epilogue_class->get_epilogue_operator_type(), v.compiled_dims, v.gemm_type);
         if (is_m_grouped(v.gemm_type))
-            std::format_to(context.out(), ", num_groups={}, expected_m={}", v.num_groups, v.expected_m);
+            dg_fmt::format_to(context.out(), ", num_groups={}, expected_m={}", v.num_groups, v.expected_m);
         if (is_k_grouped(v.gemm_type))
-            std::format_to(context.out(), ", num_groups={}, expected_k={}", v.num_groups, v.expected_k);
+            dg_fmt::format_to(context.out(), ", num_groups={}, expected_k={}", v.num_groups, v.expected_k);
         if (is_batched(v.gemm_type))
-            std::format_to(context.out(), ", batch={}", v.num_groups);
-        std::format_to(context.out(), ")");
+            dg_fmt::format_to(context.out(), ", batch={}", v.num_groups);
+        dg_fmt::format_to(context.out(), ")");
         return context.out();
     }
 };
 
-template <> struct formatter<deep_gemm::GemmConfig> : formatter<string_view> {
-    static auto format(deep_gemm::GemmConfig v, format_context& context)  {
-        return std::format_to(context.out(),
-                              "GemmConfig(block={}x{}x{}, mad={}x{}x{}, l1_stages={}, l0_stages={}, "
-                              "epi_stages={}, l1_sf_stages={}, sf_k_blocks={}, l2_ctrl={}/{}/{}, direct_store={}, resident={}/{}/{}, dual_aiv_dequant={}, launch_options={})",
-                              v.block_m, v.block_n, v.block_k, v.mad_m, v.mad_n, v.mad_k, v.num_l1_stages,
-                              v.num_l0_stages, v.num_epilogue_stages, v.num_l1_sf_stages, v.sf_k_blocks, v.l2_ctrl_a,
-                              v.l2_ctrl_b, v.l2_ctrl_store_cd, v.direct_store, v.resident_a, v.resident_b, v.resident_sf, v.dual_aiv_dequant, v.launch_options);
+template <> struct dg_fmt::formatter<deep_gemm::GemmConfig> : dg_fmt::formatter<std::string_view> {
+    static auto format(deep_gemm::GemmConfig v, dg_fmt::format_context& context) {
+        return dg_fmt::format_to(context.out(),
+                                 "GemmConfig(block={}x{}x{}, mad={}x{}x{}, l1_stages={}, l0_stages={}, "
+                                 "epi_stages={}, l1_sf_stages={}, sf_k_blocks={}, l2_ctrl={}/{}/{}, direct_store={}, resident={}/{}/{}, dual_aiv_dequant={}, launch_options={})",
+                                 v.block_m, v.block_n, v.block_k, v.mad_m, v.mad_n, v.mad_k, v.num_l1_stages,
+                                 v.num_l0_stages, v.num_epilogue_stages, v.num_l1_sf_stages, v.sf_k_blocks, v.l2_ctrl_a,
+                                 v.l2_ctrl_b, v.l2_ctrl_store_cd, v.direct_store, v.resident_a, v.resident_b, v.resident_sf, v.dual_aiv_dequant, v.launch_options);
     }
 };
-
-} // namespace std

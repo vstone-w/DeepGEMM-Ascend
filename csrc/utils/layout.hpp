@@ -29,7 +29,7 @@ static std::string format_strides(const at::Tensor& t) {
     for (const auto stride : t.strides()) {
         if (result.size() > 1)
             result += ", ";
-        result += std::format("{}", stride);
+        result += dg_fmt::format("{}", stride);
     }
     return result + ']';
 }

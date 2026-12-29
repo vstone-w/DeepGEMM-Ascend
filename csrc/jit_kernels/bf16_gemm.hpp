@@ -15,7 +15,7 @@ namespace deep_gemm {
 // and grouping. D = A @ B^T (NT); D += A@B^T when desc.acc.
 static void launch_bf16_gemm(const GemmDesc& desc) {
     auto config = select_gemm_config(desc);
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/bf16_gemm.hpp>
 
 namespace deep_gemm {{

@@ -57,7 +57,7 @@ static void launch_mega_moe(const MegaMoEArgs& args) {
     if (use_urma || config.pod_union_sync != mega_moe::layout::PodUnionSync::kOff)
         DJ_HOST_ASSERT(num_cores == kNumAICores, "URMA and POD synchronization require 32 AI cores");
     const bool interleave_nz = is_low_latency and args.num_tokens <= 32;
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #define DEEP_GEMM_NATIVE_A4 {}
 #define DEEP_GEMM_MOE_NUM_CORES {}
 #if {}

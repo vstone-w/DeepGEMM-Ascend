@@ -10,7 +10,7 @@ namespace deep_gemm {
 // desc.gemm_type, built via get_gemm_desc()). gm_ptr handles carry the strides.
 static void launch_fp8_gemm(const GemmDesc& desc) {
     const auto config = select_gemm_config(desc);
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/fp8_gemm.hpp>
 
 using namespace deep_gemm;
@@ -82,7 +82,7 @@ static void __instantiate() {{
 // fp8_gemm_impl but instantiated with ab_dtype_t = float4_e2m1x2_t.
 static void launch_fp4_gemm(const GemmDesc& desc) {
     const auto config = select_gemm_config(desc);
-    const auto code = std::format(R"(
+    const auto code = dg_fmt::format(R"(
 #include <deep_gemm/fp8_gemm.hpp>
 
 using namespace deep_gemm;
