@@ -1,4 +1,4 @@
-"""Build the complete pinned DeepGEMM-Ascend package for SGLang without either setup.py."""
+"""Build the SGLang DeepGEMM wheel for CANN 9.2 and 9.3 without setup.py."""
 
 import ast
 import os
@@ -16,7 +16,7 @@ from torch.utils.cpp_extension import include_paths
 
 
 def stage_package(source, revision):
-    # Use the same Python modules, bindings and JIT headers as the full source build.
+    # Keep the JIT headers and Python modules from the full source build.
     sys.path.insert(0, str(source))
     from scripts.generate_pyi import generate_pyi_file
 
@@ -24,7 +24,7 @@ def stage_package(source, revision):
     shutil.copytree(
         source / package, package, ignore=shutil.ignore_patterns("__pycache__")
     )
-    generate_pyi_file("_C", source / "csrc/apis", package)
+    generate_pyi_file("_C", source / "csrc/apis", package, exclude=("batched_syrk",))
     init = (package / "__init__.py").read_text()
     # Separate wheels and DeepJIT caches built against different PyTorch releases.
     upstream_version = next(
@@ -32,7 +32,7 @@ def stage_package(source, revision):
     )
     version = ast.literal_eval(upstream_version.split("=", 1)[1].strip())
     torch_version = torch.__version__.split("+", 1)[0]
-    version = f"{version}+sgl.{revision[:12]}.torch{torch_version}.full"
+    version = f"{version}+sgl.{revision[:12]}.torch{torch_version}.cann92.nosyrk"
     (package / "__init__.py").write_text(
         init.replace(upstream_version, f'__version__ = "{version}"', 1)
     )
@@ -91,6 +91,8 @@ def extension(source):
             "dl",
         ],
         define_macros=[
+            # A P250 build must import on 9.2, where libopapi lacks aclnnGemmSyrk.
+            ("DG_DISABLE_ACLNN_SYRK", "1"),
             ("_GLIBCXX_USE_CXX11_ABI", str(int(torch.compiled_with_cxx11_abi()))),
             ("deep_gemm", "sgl_deep_gemm_host"),
         ],

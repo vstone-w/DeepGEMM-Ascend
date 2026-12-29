@@ -266,7 +266,7 @@ def index_functions(roots: list[Node]) -> dict[str, Sig]:
     return funcs
 
 
-def generate_pyi_file(name: str, root: str, output_dir: str = '.') -> None:
+def generate_pyi_file(name: str, root: str, output_dir: str = '.', *, exclude: tuple[str, ...] = ()) -> None:
     roots = [PARSER.parse(p.read_bytes()).root_node
              for p in sorted(Path(root).rglob('*')) if p.is_file() and p.suffix.lower() in EXTS]
     funcs = index_functions(roots)
@@ -290,6 +290,9 @@ def generate_pyi_file(name: str, root: str, output_dir: str = '.') -> None:
 
     stubs = []
     for fn_name, f in bindings.items():
+        # Tree-sitter visits bindings inside disabled preprocessor branches too.
+        if fn_name in exclude:
+            continue
         lines = [f'    {p.name}: {p.type}' + (f' = {p.default}' if p.default is not None else '')
                  if p.name != '*' else '    *' for p in f.params]
         body = '\n' + ',\n'.join(lines) + '\n' if lines else ''

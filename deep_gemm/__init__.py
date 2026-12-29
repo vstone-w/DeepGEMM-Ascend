@@ -23,6 +23,11 @@ def get_library_root_path():
 
 
 from . import _C
+
+# CANN 9.2 and the portable SGLang build lack the ACLNN SYRK binding.
+if hasattr(_C, "batched_syrk"):
+    batched_syrk = _C.batched_syrk
+
 from ._C import (
     set_num_sms,
     get_num_sms,
@@ -61,7 +66,7 @@ from ._C import (
     aclnn_bf16_gemm_nt, aclnn_bf16_gemm_nn,
     aclnn_bf16_gemm_tn, aclnn_bf16_gemm_tt,
     # BF16 GEMMs
-    batched_syrk, batched_symm,
+    batched_symm,
     bf16_gemm_nt, bf16_gemm_nn,
     bf16_gemm_tn, bf16_gemm_tt,
     m_grouped_bf16_gemm_nt_contiguous,

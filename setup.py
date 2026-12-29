@@ -133,8 +133,10 @@ class CustomBuildPy(build_py):
         from scripts.generate_pyi import generate_pyi_file
 
         if not POD_WHEEL:
+            has_syrk = (Path(ASCEND_HOME) / 'include/aclnnop/aclnn_gemm_syrk.h').is_file()
             generate_pyi_file(name='_C', root=Path(current_dir) / 'csrc/apis',
-                              output_dir=Path(current_dir) / 'stubs')
+                              output_dir=Path(current_dir) / 'stubs',
+                              exclude=() if has_syrk else ('batched_syrk',))
             shutil.copy2(Path(current_dir) / 'stubs/_C.pyi', Path(self.build_lib) / PACKAGE_NAME / '_C.pyi')
             return
 

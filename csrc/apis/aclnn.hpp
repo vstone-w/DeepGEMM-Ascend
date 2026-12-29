@@ -10,7 +10,10 @@
 #include <aclnnop/aclnn_matmul.h>
 #include <aclnnop/aclnn_batch_matmul.h>
 #include <aclnnop/aclnn_addmm.h>
+#if !defined(DG_DISABLE_ACLNN_SYRK) && __has_include(<aclnnop/aclnn_gemm_syrk.h>)
+#define DG_HAS_ACLNN_SYRK 1
 #include <aclnnop/aclnn_gemm_syrk.h>
+#endif
 
 #include <deep_jit/backend/ascend/driver.hpp>
 #include <deep_jit/utils/exception.hpp>
@@ -263,6 +266,7 @@ inline constexpr auto aclnn_bf16_gemm_nn = aclnn_bf16_gemm<false, true>;
 inline constexpr auto aclnn_bf16_gemm_tn = aclnn_bf16_gemm<true, true>;
 inline constexpr auto aclnn_bf16_gemm_tt = aclnn_bf16_gemm<true, false>;
 
+#ifdef DG_HAS_ACLNN_SYRK
 // D = A @ A.mT for BF16 A and D, with either 2D or batched 3D tensors.
 static void batched_syrk(const torch::Tensor& a, const torch::Tensor& d) {
     DJ_HOST_ASSERT(a.dim() == 2 or a.dim() == 3);
@@ -313,6 +317,7 @@ static void batched_syrk(const torch::Tensor& a, const torch::Tensor& d) {
     d.zero_();
     DJ_ACL_CHECK(aclnnGemmSyrk(ws_ptr, ws_size, executor, get_current_npu_stream()));
 }
+#endif
 
 static void batched_symm(const torch::Tensor& a, const torch::Tensor& b, const torch::Tensor& d) {
     for (const auto& tensor : {a, b, d})
@@ -370,7 +375,9 @@ static void register_apis(pybind11::module_& m) {
     m.def("aclnn_bf16_gemm_nn", aclnn_bf16_gemm_nn, py::arg("a"), py::arg("b"), py::arg("d"), py::arg("c") = std::nullopt);
     m.def("aclnn_bf16_gemm_tn", aclnn_bf16_gemm_tn, py::arg("a"), py::arg("b"), py::arg("d"), py::arg("c") = std::nullopt);
     m.def("aclnn_bf16_gemm_tt", aclnn_bf16_gemm_tt, py::arg("a"), py::arg("b"), py::arg("d"), py::arg("c") = std::nullopt);
+#ifdef DG_HAS_ACLNN_SYRK
     m.def("batched_syrk", batched_syrk, py::arg("a"), py::arg("d"));
+#endif
     m.def("batched_symm", batched_symm, py::arg("a"), py::arg("b"), py::arg("d"));
 
     // Upstream cuBLASLt API aliases backed by ACLNN.

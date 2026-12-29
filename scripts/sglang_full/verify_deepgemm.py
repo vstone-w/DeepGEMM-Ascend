@@ -31,10 +31,13 @@ def verify_install(source, target):
     assert Path(dg._C.__file__).parent == package
     assert dg.__version__ == version("sgl-deepgemm-ascend")
     torch_version = torch.__version__.split("+", 1)[0]
-    assert dg.__version__.endswith(f".torch{torch_version}.full")
+    assert dg.__version__.endswith(f".torch{torch_version}.cann92.nosyrk")
+    assert not hasattr(dg, "batched_syrk") and not hasattr(dg._C, "batched_syrk")
+    assert "def batched_syrk(" not in (package / "_C.pyi").read_text()
     verify_headers(source, package)
 
     for op in (
+        dg.batched_symm,
         dg.SymmBuffer.transform_weights,
         dg.transform_weights_for_mega_moe,
         dg.mega_mhc,
