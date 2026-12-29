@@ -47,7 +47,7 @@ def comp(name, macro, header, target):
         "--cce-disable-vf-stack-reserved-ubuf",
         "-std=c++20",
         "-I" + str(include),
-        "-I" + str(home / "aarch64-linux/asc/include/adv_api"),
+        "-I" + str(home / "asc/include/adv_api"),
     ]
     obj = path.with_suffix(".o")
     with path.with_suffix(".log").open("w") as log:
